@@ -24,6 +24,7 @@ export function ContactForm() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
+    setIsSent(false);
     setIsSending(true);
     try {
       const response = await fetch('/api/contact', {
@@ -44,21 +45,6 @@ export function ContactForm() {
       setIsSending(false);
     }
   };
-
-  if (isSent) {
-    return (
-      <div role="status" className="border border-instinct-purple p-6 text-center">
-        <p>Merci, votre message a bien été envoyé. Nous vous répondrons par email.</p>
-        <button
-          type="button"
-          onClick={() => setIsSent(false)}
-          className="mt-4 cursor-pointer text-sm font-semibold tracking-widest text-instinct-purple uppercase underline"
-        >
-          Envoyer un autre message
-        </button>
-      </div>
-    );
-  }
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
@@ -90,6 +76,11 @@ export function ContactForm() {
       </div>
 
       {error && <p role="alert" className="border border-red-400/60 p-3 text-sm text-red-300 sm:col-span-2">{error}</p>}
+      {isSent && (
+        <p role="status" className="border border-instinct-purple p-3 text-sm sm:col-span-2">
+          Merci, votre message a bien été envoyé. Nous vous répondrons par email.
+        </p>
+      )}
 
       <div className="sm:col-span-2">
         <button type="submit" disabled={isSending} className={cn(shopButtonClass, 'cursor-pointer')}>
