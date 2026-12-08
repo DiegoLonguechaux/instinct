@@ -11,11 +11,11 @@ import GroupInfoModel from '@/models/GroupInfo';
  */
 export async function ShopShell({
   children,
-  merchBackground = false,
+  background,
 }: {
   children: React.ReactNode;
-  /** Image de fond de la section merch de l'accueil, derrière le contenu. */
-  merchBackground?: boolean;
+  /** Image de fond d'une section de l'accueil, derrière le contenu. */
+  background?: 'merch' | 'releases';
 }) {
   await dbConnect();
   const info = await GroupInfoModel.findOne({}).lean();
@@ -32,17 +32,17 @@ export async function ShopShell({
       {/* "relative" + overflow-hidden : les images de fond en `fill` s'ancrent
           sur cette zone (sous le header, au-dessus du footer). */}
       <div className="relative overflow-hidden">
-        {merchBackground && (
+        {background && (
           <>
             <Image
-              src="/assets/bg-merch-phone.png"
+              src={`/assets/bg-${background}-phone.png`}
               alt=""
               fill
               sizes="100vw"
               className="object-cover object-center sm:hidden"
             />
             <Image
-              src="/assets/bg-merch.png"
+              src={`/assets/bg-${background}.png`}
               alt=""
               fill
               sizes="100vw"
@@ -56,7 +56,6 @@ export async function ShopShell({
         bandName={bandName}
         logoUrl={logoUrl}
         links={links}
-        contactEmail={contactEmail}
         pressKitUrl={info?.pressKitUrl || undefined}
       />
     </div>

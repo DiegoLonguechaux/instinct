@@ -274,14 +274,29 @@ export async function getShipmentDocuments(boxtalOrderId: string) {
   return { labelUrl: asString(label?.url) };
 }
 
+/** Un colis suivi, tel que renvoyé par l'API de suivi et par le webhook. */
+export function parseTracking(raw: unknown) {
+  const parcel = asObject(raw);
+  return {
+    status: asString(parcel.status).toUpperCase(),
+    trackingNumber: asString(parcel.trackingNumber),
+    trackingUrl: asString(parcel.packageTrackingUrl ?? parcel.trackingUrl),
+  };
+}
+
+// ANNOUNCED (étiquette créée, colis pas encore déposé) est volontairement absent,
+// tout comme EXCEPTION et RETURNED, qui ne prouvent pas un dépôt réussi.
+const HANDED_OVER_STATUSES = ['SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'FAILED_ATTEMPT', 'REACHED_DELIVERY_PICKUP_POINT', 'DELIVERED'];
+
+/** Le transporteur a-t-il pris le colis en charge ? */
+export function isHandedOver(status: string) {
+  return HANDED_OVER_STATUSES.includes(status);
+}
+
 export async function getTracking(boxtalOrderId: string) {
   const data = asObject(
     await boxtalFetch(`${SHIPPING_ORDER_PATH}/${encodeURIComponent(boxtalOrderId)}/tracking`)
   );
   // `content` est la liste des colis de la commande ; un seul colis chez nous.
-  const parcel = asObject(Array.isArray(data.content) ? data.content[0] : data.content);
-  return {
-    trackingNumber: asString(parcel.trackingNumber),
-    trackingUrl: asString(parcel.packageTrackingUrl ?? parcel.trackingUrl),
-  };
+  return parseTracking(Array.isArray(data.content) ? data.content[0] : data.content);
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CartButton } from "@/components/shop/CartButton";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
 import Image from "next/image";
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "#notre-ep", label: "Notre EP" },
   { href: "#le-merch", label: "Merch" },
   { href: "#la-galerie", label: "Galerie" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const HEADER_SOCIAL_KEYS: (keyof Links)[] = ["instagram", "facebook"];

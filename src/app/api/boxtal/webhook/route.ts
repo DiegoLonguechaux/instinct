@@ -1,9 +1,10 @@
-import { getTracking } from '@/lib/boxtal';
+import { getTracking, isHandedOver, parseTracking } from '@/lib/boxtal';
 import dbConnect from '@/lib/db';
+import { sendOrderShippedEmail } from '@/lib/mail/orders';
 import { transitionOrder } from '@/lib/orders';
 import OrderModel from '@/models/Order';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
@@ -29,6 +30,27 @@ function findShippingOrderId(payload: unknown): string {
   const content = (root.content ?? root.payload ?? {}) as Record<string, unknown>;
   const order = (root.shippingOrder ?? content.shippingOrder ?? {}) as Record<string, unknown>;
   return read(root.shippingOrderId) || read(content.shippingOrderId) || read(order.id) || read(root.id);
+}
+
+/** Suivi contenu dans l'événement ; l'API n'est interrogée que s'il est incomplet. */
+async function readTracking(payload: unknown, boxtalOrderId: string) {
+  const trackings = (payload as { payload?: { trackings?: unknown } })?.payload?.trackings;
+  const received = parseTracking(Array.isArray(trackings) ? trackings[0] : null);
+  if (received.status && received.trackingUrl) {
+    return received;
+  }
+
+  try {
+    const fetched = await getTracking(boxtalOrderId);
+    return {
+      status: received.status || fetched.status,
+      trackingNumber: received.trackingNumber || fetched.trackingNumber,
+      trackingUrl: received.trackingUrl || fetched.trackingUrl,
+    };
+  } catch (error) {
+    console.error('Boxtal tracking error:', error);
+    return received;
+  }
 }
 
 /**
@@ -65,22 +87,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const set: Record<string, unknown> = {};
-
     // DOCUMENT_CREATED : rien à stocker, le lien du PDF est signé et redemandé à chaque clic.
-    if (eventType.includes('TRACKING')) {
-      const tracking = await getTracking(boxtalOrderId);
-      if (tracking.trackingNumber) set['shipment.trackingNumber'] = tracking.trackingNumber;
-      if (tracking.trackingUrl) set['shipment.trackingUrl'] = tracking.trackingUrl;
+    if (!eventType.includes('TRACKING')) {
+      return NextResponse.json({ ok: true });
     }
 
+    const { status, trackingNumber, trackingUrl } = await readTracking(payload, boxtalOrderId);
+    // Permet de vérifier dans les logs les statuts réellement envoyés par Boxtal.
+    console.info(`Boxtal tracking ${boxtalOrderId} : ${status || 'statut absent'}`);
+
+    const set: Record<string, unknown> = {};
+    if (trackingNumber) set['shipment.trackingNumber'] = trackingNumber;
+    if (trackingUrl) set['shipment.trackingUrl'] = trackingUrl;
     if (Object.keys(set).length > 0) {
       await OrderModel.updateOne({ _id: order._id }, { $set: set });
     }
 
-    // Le format exact des statuts de suivi n'est pas vérifié : on repère le
-    // statut final de façon prudente, la commande se marque aussi livrée à la main.
-    if (eventType.includes('TRACKING') && /"DELIVERED"/.test(rawBody)) {
+    // Colis pris en charge : la commande passe en expédiée et le client est prévenu.
+    // La transition est atomique, le mail ne part donc qu'une fois (rejeu, bouton admin).
+    if (isHandedOver(status)) {
+      const shipped = await transitionOrder(order._id, ['paid', 'preparing'], 'shipped', {
+        note: 'Colis pris en charge par le transporteur',
+        by: 'boxtal',
+        set: { 'shipment.shippedAt': new Date() },
+      });
+      if (shipped) {
+        // Après la réponse : Boxtal n'attend que 2 s avant de rejouer l'événement.
+        after(async () => {
+          try {
+            await sendOrderShippedEmail(shipped);
+          } catch (mailError) {
+            console.error('Shipped mail error:', mailError);
+          }
+        });
+      }
+    }
+
+    if (status === 'DELIVERED') {
       await transitionOrder(order._id, ['shipped'], 'delivered', {
         note: 'Livraison confirmée par le transporteur',
         by: 'boxtal',

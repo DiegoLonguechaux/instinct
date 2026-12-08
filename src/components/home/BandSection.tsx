@@ -9,7 +9,7 @@ type BandSectionProps = {
   contactEmail?: string;
 };
 
-export function BandSection({ bandName, bio, groupPhotoUrl, contactEmail }: BandSectionProps) {
+export function BandSection({ bandName, bio, groupPhotoUrl }: BandSectionProps) {
   return (
     // "relative" ici : nécessaire pour que l'image de fond en `fill`
     // s'ancre sur cette section plutôt que sur un ancêtre plus large.
@@ -66,11 +66,9 @@ export function BandSection({ bandName, bio, groupPhotoUrl, contactEmail }: Band
               />
               <div>
                 <BioContent html={bio} className="text-instinct-foreground" />
-                {contactEmail && (
-                  <BrushButton href={`mailto:${contactEmail}`} className="mt-8">
+                  <BrushButton href="/contact" className="mt-8">
                     Contactez-nous
                   </BrushButton>
-                )}
               </div>
             </div>
           )}

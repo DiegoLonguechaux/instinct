@@ -41,6 +41,8 @@ export type EmailContent = {
   footnote?: string;
   /** Pied de page : mail automatique (par défaut) ou mail auquel le client peut répondre. */
   canReply?: boolean;
+  /** Remplace la mention du pied de page. */
+  footer?: string;
 };
 
 export function renderEmail(content: EmailContent) {
@@ -120,7 +122,7 @@ export function renderEmail(content: EmailContent) {
         ${footnote}
       </td></tr>
       <tr><td align="center" style="padding:20px 12px;font-size:12px;line-height:1.5;color:${BRAND.muted};">
-        Instinct · ${content.canReply ? 'Merch' : 'Espace d’administration<br>Ce message est automatique, merci de ne pas y répondre.'}
+        Instinct · ${content.footer ? escapeHtml(content.footer) : content.canReply ? 'Merch' : 'Espace d’administration<br>Ce message est automatique, merci de ne pas y répondre.'}
       </td></tr>
     </table>
   </td></tr>
@@ -140,7 +142,7 @@ export function renderEmail(content: EmailContent) {
     ...(content.button ? ['', `${content.button.label} : ${content.button.url}`] : []),
     ...(content.footnote ? ['', content.footnote] : []),
     '',
-    'Instinct · Espace d’administration',
+    `Instinct · ${content.footer ?? 'Espace d’administration'}`,
   ].join('\n');
 
   return { html, text };

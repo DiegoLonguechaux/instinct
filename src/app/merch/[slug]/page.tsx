@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const inStock = variants.some((variant) => variant.quantity > 0);
 
   return (
-    <ShopShell merchBackground>
+    <ShopShell background="merch">
       <JsonLd
         data={{
           "@context": "https://schema.org",

@@ -210,7 +210,6 @@ export default async function Home() {
         bandName={groupInfo?.bandName || "INSTINCT"}
         logoUrl={groupInfo?.logoUrl}
         links={groupInfo?.links}
-        contactEmail={groupInfo?.contactEmail}
         pressKitUrl={groupInfo?.pressKitUrl}
       />
     </>

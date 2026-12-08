@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.7,
       })),
+    { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${base}/cgv`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/mentions-legales`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/confidentialite`, changeFrequency: "yearly", priority: 0.2 },

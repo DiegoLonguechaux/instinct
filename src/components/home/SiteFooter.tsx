@@ -6,11 +6,10 @@ type SiteFooterProps = {
   bandName: string;
   logoUrl?: string;
   links?: Links;
-  contactEmail?: string;
   pressKitUrl?: string;
 };
 
-export function SiteFooter({ bandName, logoUrl, links, contactEmail, pressKitUrl }: SiteFooterProps) {
+export function SiteFooter({ bandName, logoUrl, links, pressKitUrl }: SiteFooterProps) {
   return (
     // "relative" ici : nécessaire pour que l'image de fond en `fill`
     // s'ancre sur cette section plutôt que sur un ancêtre plus large.
@@ -53,16 +52,14 @@ export function SiteFooter({ bandName, logoUrl, links, contactEmail, pressKitUrl
             </div>
           </div>
 
-          {contactEmail && (
-            <div>
-              <h3 className="text-sm font-semibold tracking-widest text-instinct-foreground uppercase">
-                Contactez-nous
-              </h3>
-              <BrushButton href={`mailto:${contactEmail}`} size="md" className="mt-4">
-                Contactez-nous
-              </BrushButton>
-            </div>
-          )}
+          <div>
+            <h3 className="text-sm font-semibold tracking-widest text-instinct-foreground uppercase">
+              Contactez-nous
+            </h3>
+            <BrushButton href="/contact" size="md" className="mt-4">
+              Contactez-nous
+            </BrushButton>
+          </div>
 
           {pressKitUrl && (
             <div>

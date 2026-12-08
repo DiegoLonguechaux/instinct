@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Politique de confidentialité | INST
 
 export default function Page() {
   return (
-    <LegalPage title="Politique de confidentialité" updatedAt="22 novembre 2026">
+    <LegalPage title="Politique de confidentialité" updatedAt="8 décembre 2026">
       <p>
         Cette page explique quelles données personnelles sont collectées sur le site instinctofficial.fr, pourquoi, avec
         qui elles sont partagées et quels sont vos droits.
@@ -41,11 +41,19 @@ export default function Page() {
         </li>
       </ul>
 
+      <p>
+        Lorsque vous utilisez le formulaire de contact : prénom, nom, adresse email, sujet et contenu de votre message.
+        Ils nous sont transmis par email et ne sont pas enregistrés dans la base de données du site.
+      </p>
+
       <h2>Finalités et bases légales</h2>
       <ul>
         <li>
           Traiter, livrer et suivre votre commande, et vous envoyer les emails qui s’y rapportent :{' '}
           <strong>exécution du contrat</strong>.
+        </li>
+        <li>
+          Répondre aux messages envoyés via le formulaire de contact : <strong>intérêt légitime</strong>.
         </li>
         <li>
           Respecter nos obligations comptables et légales : <strong>obligation légale</strong>.
@@ -60,7 +68,7 @@ export default function Page() {
 
       <h2>Destinataires</h2>
       <ul>
-        <li>Les membres de l’association habilités à gérer les commandes.</li>
+        <li>Les membres de l’association habilités à gérer les commandes et à répondre aux messages.</li>
         <li>
           Nos prestataires, chacun pour ce qui le concerne :
           <ul>
